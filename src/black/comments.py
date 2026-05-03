@@ -26,6 +26,10 @@ LN = Union[Leaf, Node]
 FMT_OFF: Final = {"# fmt: off", "# fmt:off", "# yapf: disable"}
 FMT_SKIP: Final = {"# fmt: skip", "# fmt:skip"}
 FMT_ON: Final = {"# fmt: on", "# fmt:on", "# yapf: enable"}
+SKIP_STRING_NORMALIZATION: Final = {
+    "# black: skip-string-normalization",
+    "# black:skip-string-normalization",
+}
 
 # Compound statements we care about for fmt: skip handling
 # (excludes except_clause and case_block which aren't standalone compound statements)
@@ -825,3 +829,16 @@ def contains_fmt_directive(
     ]
 
     return any(comment in directives for comment in semantic_comment_blocks)
+
+
+def contains_skip_string_normalization(comment_line: str) -> bool:
+    """
+    Checks if the given comment contains the skip-string-normalization directive.
+
+    This directive allows users to skip string quote normalization for specific lines.
+
+    Matching styles:
+      # black: skip-string-normalization
+      # black:skip-string-normalization
+    """
+    return contains_fmt_directive(comment_line, SKIP_STRING_NORMALIZATION)
