@@ -25,6 +25,7 @@ from black.nodes import (
     syms,
     whitespace,
 )
+from black.comments import contains_skip_string_normalization
 from black.strings import str_width
 from blib2to3.pgen2 import token
 from blib2to3.pytree import Leaf, Node
@@ -490,6 +491,18 @@ class Line:
         res += "".join(comments)
 
         return res + "\n"
+
+    def should_skip_string_normalization(self) -> bool:
+        """Check if this line has a skip-string-normalization directive.
+
+        Returns True if any comment on this line contains the
+        # black: skip-string-normalization directive.
+        """
+        for comment_list in self.comments.values():
+            for comment in comment_list:
+                if contains_skip_string_normalization(comment.value):
+                    return True
+        return False
 
     def __bool__(self) -> bool:
         """Return True if the line has leaves or comments."""

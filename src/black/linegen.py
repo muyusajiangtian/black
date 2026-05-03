@@ -548,6 +548,7 @@ class LineGenerator(Visitor[Line]):
                 leaf.value = prefix + quote + docstring + quote
 
         if self.mode.string_normalization and leaf.type == token.STRING:
+            leaf._original_string_value = leaf.value
             leaf.value = normalize_string_prefix(leaf.value)
             leaf.value = normalize_string_quotes(leaf.value)
         yield from self.visit_default(leaf)
@@ -715,6 +716,14 @@ def transform_line(
         yield line
         return
 
+    skip_string_normalization = line.should_skip_string_normalization()
+    if skip_string_normalization:
+        for leaf in line.leaves:
+            if leaf.type == token.STRING and hasattr(
+                leaf, "_original_string_value"
+            ):
+                leaf.value = leaf._original_string_value
+
     line_str = line_to_string(line)
 
     if Preview.simplify_power_operator_hugging in mode:
@@ -728,7 +737,7 @@ def transform_line(
         )
 
     ll = mode.line_length
-    sn = mode.string_normalization
+    sn = mode.string_normalization and not skip_string_normalization
     string_merge = StringMerger(ll, sn)
     string_paren_strip = StringParenStripper(ll, sn)
     string_split = StringSplitter(ll, sn)
